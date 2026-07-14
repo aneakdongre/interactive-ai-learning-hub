@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Workspace Ecosystem - Interactive Directory</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+        }
+        .accordion-content {
+            transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 px-4 py-4">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <!-- Custom Gemini Sparkle SVG -->
+                    <svg class="w-6 h-6 text-white animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-white via-slate-200 to-indigo-200 bg-clip-text text-transparent">Gemini Workspace Ecosystem</h1>
+                    <p class="text-xs text-slate-400">Interactive Directory, Accordion Guide & Prompt Builder</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-800/50 p-1 rounded-lg border border-slate-700">
+                <button onclick="switchTab('directory')" id="tab-btn-directory" class="px-4 py-1.5 text-xs font-semibold rounded-md transition-all bg-indigo-600 text-white shadow-sm">
+                    Interactive Directory
+                </button>
+                <button onclick="switchTab('builder')" id="tab-btn-builder" class="px-4 py-1.5 text-xs font-semibold rounded-md transition-all text-slate-300 hover:text-white">
+                    Prompt Framework Builder
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6">
+        
+        <!-- Tab 1: Interactive Directory (Collapsible Accordion View) -->
+        <section id="tab-directory" class="space-y-6">
+            <!-- Filter Bar -->
+            <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-col sm:flex-row gap-4 items-center justify-between shadow-xl">
+                <div class="relative w-full sm:w-72">
+                    <input type="text" id="searchQuery" oninput="filterTools()" placeholder="Search tools, use cases, keywords..." class="w-full bg-slate-800 text-sm rounded-xl py-2.5 pl-10 pr-4 border border-slate-700 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-slate-200 placeholder-slate-500">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                        <!-- Search Icon -->
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- Category Buttons -->
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+                    <button onclick="filterCategory('all')" class="category-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-indigo-500/20 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 transition-all" data-category="all">All Ecosystems</button>
+                    <button onclick="filterCategory('coding')" class="category-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-700 bg-slate-800/50 text-slate-400 hover:text-slate-300 transition-all" data-category="coding">App Prototyping</button>
+                    <button onclick="filterCategory('writing')" class="category-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-700 bg-slate-800/50 text-slate-400 hover:text-slate-300 transition-all" data-category="writing">Research & Writing</button>
+                    <button onclick="filterCategory('data')" class="category-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-700 bg-slate-800/50 text-slate-400 hover:text-slate-300 transition-all" data-category="data">Data Analysis</button>
+                    <button onclick="filterCategory('creative')" class="category-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-700 bg-slate-800/50 text-slate-400 hover:text-slate-300 transition-all" data-category="creative">Creative Assets</button>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex justify-between items-center px-1">
+                <span id="resultsCount" class="text-xs text-slate-400 font-medium">Showing all 8 tools</span>
+                <div class="flex gap-2">
+                    <button onclick="toggleAllAccordions(true)" class="text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline">Expand All</button>
+                    <span class="text-slate-700">|</span>
+                    <button onclick="toggleAllAccordions(false)" class="text-xs font-medium text-slate-400 hover:text-slate-300 hover:underline">Collapse All</button>
+                </div>
+            </div>
+
+            <!-- Accordion List Container -->
+            <div id="accordion-container" class="space-y-4">
+                
+                <!-- Tool Card 1: Google AI Studio -->
+                <div class="tool-card border border-slate-800 bg-slate-900/60 rounded-2xl overflow-hidden transition-all duration-300 shadow-md hover:border-slate-700/60" id="card-ai-studio" data-categories="coding">
+                    <!-- Header -->
+                    <div onclick="toggleAccordion('ai-studio')" class="p-5 flex items-center justify-between cursor-pointer select-none gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="h-12 w-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 shrink-0">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-bold text-slate-100">Google AI Studio</h3>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Vibe Coding</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">Rapid visual prototyping, natural-language app generation, and direct deployment.</p>
+                            </div>
+                        </div>
+                        <svg id="ai-studio-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    <!-- Body (Collapsible Section) -->
+                    <div id="ai-studio" class="accordion-content max-h-0 overflow-hidden bg-slate-950/40 border-t border-slate-800/40">
+                        <div class="p-6 space-y-4">
+                            <div class="grid md:grid-cols-2 gap-6 text-sm">
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">What It Is</h4>
+                                    <p class="text-slate-300 leading-relaxed">A high-powered web-based development sandbox tailored for developers and visual "vibe coders" who want to build functional prototype web apps quickly without deep coding knowledge.</p>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">Key Capabilities</h4>
+                                    <ul class="space-y-1.5 text-slate-300">
+                                        <li class="flex items-start gap-2"><span class="text-cyan-400">•</span> Natural language application generation</li>
+                                        <li class="flex items-start gap-2"><span class="text-cyan-400">•</span> Auto-Fix capabilities to diagnose and patch program errors instantly</li>
+                                        <li class="flex items-start gap-2"><span class="text-cyan-400">•</span> Directly connects with Google models like Gemini Pro and Nano-Banana</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                                        <span>Practical Example Workflow</span>
+                                        <span class="text-cyan-400 text-[10px]">Decision Making</span>
+                                    </h4>
+                                    <div class="text-xs space-y-2.5">
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Problem:</span> Deciding on a pricing model for a SaaS launcher app.</p>
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Process:</span> Ask AI Studio to build "The Tiebreaker".</p>
+                                        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 relative">
+                                            <code class="text-cyan-400 block break-words">"I want an app called The Tiebreaker... help me analyze free vs premium choices with SWOT & comparison grids."</code>
+                                            <button onclick="copySnippet(this)" class="absolute top-2 right-2 text-slate-500 hover:text-white transition-all" title="Copy code">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                                            </button>
+                                        </div>
+                                        <p class="text-slate-400 italic">This launches a working UI with fully functional widgets, sliders, and automatic evaluation frameworks.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Card 2: Notebooks in Gemini (NotebookLM) -->
+                <div class="tool-card border border-slate-800 bg-slate-900/60 rounded-2xl overflow-hidden transition-all duration-300 shadow-md hover:border-slate-700/60" id="card-notebook-lm" data-categories="writing">
+                    <!-- Header -->
+                    <div onclick="toggleAccordion('notebook-lm')" class="p-5 flex items-center justify-between cursor-pointer select-none gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="h-12 w-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-bold text-slate-100">Notebooks in Gemini (NotebookLM)</h3>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Research</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">Documents-grounded analysis companion with hyper-personalized outputs.</p>
+                            </div>
+                        </div>
+                        <svg id="notebook-lm-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    <!-- Body (Collapsible Section) -->
+                    <div id="notebook-lm" class="accordion-content max-h-0 overflow-hidden bg-slate-950/40 border-t border-slate-800/40">
+                        <div class="p-6 space-y-4">
+                            <div class="grid md:grid-cols-2 gap-6 text-sm">
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">What It Is</h4>
+                                    <p class="text-slate-300 leading-relaxed">A specialized information synthesizing environment that keeps Gemini fully grounded on customized resources like internal research papers, PDFs, system transcripts, or document vaults.</p>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">Key Capabilities</h4>
+                                    <ul class="space-y-1.5 text-slate-300">
+                                        <li class="flex items-start gap-2"><span class="text-indigo-400">•</span> Anchors outputs strictly to user materials (supports 600+ sources)</li>
+                                        <li class="flex items-start gap-2"><span class="text-indigo-400">•</span> Generates multi-perspective Audio Overviews (interactive podcast-style shows)</li>
+                                        <li class="flex items-start gap-2"><span class="text-indigo-400">•</span> Automatic citations linked back to specific sentences inside source documents</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                                        <span>Practical Example Workflow</span>
+                                        <span class="text-indigo-400 text-[10px]">Synthesis</span>
+                                    </h4>
+                                    <div class="text-xs space-y-2.5">
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Problem:</span> Studying complex documentation with zero room for AI hallucinations.</p>
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Process:</span> Drag in product documentation, spreadsheets, and meeting notes.</p>
+                                        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 relative">
+                                            <code class="text-indigo-400 block break-words">"Draft a collaborative study guide pointing directly to sections with budget allocation differences."</code>
+                                            <button onclick="copySnippet(this)" class="absolute top-2 right-2 text-slate-500 hover:text-white transition-all" title="Copy code">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                                            </button>
+                                        </div>
+                                        <p class="text-slate-400 italic">Generate an instant, clickable map pointing out precise data lines with cited links.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Card 3: Gemini Canvas -->
+                <div class="tool-card border border-slate-800 bg-slate-900/60 rounded-2xl overflow-hidden transition-all duration-300 shadow-md hover:border-slate-700/60" id="card-canvas" data-categories="writing">
+                    <!-- Header -->
+                    <div onclick="toggleAccordion('canvas')" class="p-5 flex items-center justify-between cursor-pointer select-none gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="h-12 w-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-bold text-slate-100">Gemini Canvas</h3>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">Collaborative Workspace</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">Side-by-side dedicated workspace that simplifies drafting, section adjustments, and editing.</p>
+                            </div>
+                        </div>
+                        <svg id="canvas-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    <!-- Body (Collapsible Section) -->
+                    <div id="canvas" class="accordion-content max-h-0 overflow-hidden bg-slate-950/40 border-t border-slate-800/40">
+                        <div class="p-6 space-y-4">
+                            <div class="grid md:grid-cols-2 gap-6 text-sm">
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">What It Is</h4>
+                                    <p class="text-slate-300 leading-relaxed">A secondary workspace frame popping open right next to your conversational window. Built specifically to let you collaboratively construct text/code without losing history.</p>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">Key Capabilities</h4>
+                                    <ul class="space-y-1.5 text-slate-300">
+                                        <li class="flex items-start gap-2"><span class="text-purple-400">•</span> Inline text highlight editing (e.g. modify individual sentences without resetting drafts)</li>
+                                        <li class="flex items-start gap-2"><span class="text-purple-400">•</span> One-click conversion tool for length, tone, structure, and formatting</li>
+                                        <li class="flex items-start gap-2"><span class="text-purple-400">•</span> Direct code file editing panel with inline conversational instructions</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                                        <span>Practical Example Workflow</span>
+                                        <span class="text-purple-400 text-[10px]">Inline Edits</span>
+                                    </h4>
+                                    <div class="text-xs space-y-2.5">
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Problem:</span> Personalizing a general launch email template for multiple key departments.</p>
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Process:</span> Open the draft in Canvas. Highlight the middle section.</p>
+                                        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 relative">
+                                            <code class="text-purple-400 block break-words">"Re-align this section to highlight financial goals and ROI metrics specifically for the CFO."</code>
+                                            <button onclick="copySnippet(this)" class="absolute top-2 right-2 text-slate-500 hover:text-white transition-all" title="Copy code">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                                            </button>
+                                        </div>
+                                        <p class="text-slate-400 italic">Only the highlighted paragraphs adapt, maintaining the structure, links, and signature elements of the rest.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Card 4: Nano-Banana -->
+                <div class="tool-card border border-slate-800 bg-slate-900/60 rounded-2xl overflow-hidden transition-all duration-300 shadow-md hover:border-slate-700/60" id="card-nano-banana" data-categories="creative">
+                    <!-- Header -->
+                    <div onclick="toggleAccordion('nano-banana')" class="p-5 flex items-center justify-between cursor-pointer select-none gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="h-12 w-12 rounded-xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-yellow-400 shrink-0">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-bold text-slate-100">Nano-Banana</h3>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">Image Synthesis</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">Ultra-fast visual generation model integrated directly within modern app structures.</p>
+                            </div>
+                        </div>
+                        <svg id="nano-banana-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    <!-- Body (Collapsible Section) -->
+                    <div id="nano-banana" class="accordion-content max-h-0 overflow-hidden bg-slate-950/40 border-t border-slate-800/40">
+                        <div class="p-6 space-y-4">
+                            <div class="grid md:grid-cols-2 gap-6 text-sm">
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">What It Is</h4>
+                                    <p class="text-slate-300 leading-relaxed">Google AI Studio's hyper-optimized visual generator built for sub-second responses, structured layouts, and maintaining cross-image stylistic configurations.</p>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">Key Capabilities</h4>
+                                    <ul class="space-y-1.5 text-slate-300">
+                                        <li class="flex items-start gap-2"><span class="text-yellow-400">•</span> Exceptional prompt adherence without introducing layout artifacts</li>
+                                        <li class="flex items-start gap-2"><span class="text-yellow-400">•</span> Style lock mechanisms to prevent color grading inconsistencies across visual sets</li>
+                                        <li class="flex items-start gap-2"><span class="text-yellow-400">•</span> Extremely low latency, making it ideal for interactive UI/UX prototyping</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                                        <span>Practical Example Workflow</span>
+                                        <span class="text-yellow-400 text-[10px]">Brand Consistency</span>
+                                    </h4>
+                                    <div class="text-xs space-y-2.5">
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Problem:</span> Prototyping physical models across varied layouts with a single cohesive style.</p>
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Process:</span> Generate a clean tech outline, then port into marketing setups.</p>
+                                        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 relative">
+                                            <code class="text-yellow-400 block break-words">"Render a futuristic AR headset on a subway billboard, then on a newspaper stack, keeping product geometry consistent."</code>
+                                            <button onclick="copySnippet(this)" class="absolute top-2 right-2 text-slate-500 hover:text-white transition-all" title="Copy code">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                                            </button>
+                                        </div>
+                                        <p class="text-slate-400 italic">Nano-Banana maintains the shape and visual identifiers without adding human models to backgrounds.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Card 5: Gemini in Google Sheets (=AI() Function) -->
+                <div class="tool-card border border-slate-800 bg-slate-900/60 rounded-2xl overflow-hidden transition-all duration-300 shadow-md hover:border-slate-700/60" id="card-sheets-ai" data-categories="data">
+                    <!-- Header -->
+                    <div onclick="toggleAccordion('sheets-ai')" class="p-5 flex items-center justify-between cursor-pointer select-none gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="h-12 w-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-bold text-slate-100">Gemini in Google Sheets (=AI() Function)</h3>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Data Structuring</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">Automating formulas, metadata classification, and text scrubbing with plain conversational instructions.</p>
+                            </div>
+                        </div>
+                        <svg id="sheets-ai-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    <!-- Body (Collapsible Section) -->
+                    <div id="sheets-ai" class="accordion-content max-h-0 overflow-hidden bg-slate-950/40 border-t border-slate-800/40">
+                        <div class="p-6 space-y-4">
+                            <div class="grid md:grid-cols-2 gap-6 text-sm">
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">What It Is</h4>
+                                    <p class="text-slate-300 leading-relaxed">A native Google Sheets formula interface that opens up LLM-processing blocks inline across massive data tables without requiring complex script setups or APIs.</p>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">Key Capabilities</h4>
+                                    <ul class="space-y-1.5 text-slate-300">
+                                        <li class="flex items-start gap-2"><span class="text-emerald-400">•</span> Clean up raw text inputs (extract names, emails, dates)</li>
+                                        <li class="flex items-start gap-2"><span class="text-emerald-400">•</span> Perform automated qualitative sentiment analysis directly in target cells</li>
+                                        <li class="flex items-start gap-2"><span class="text-emerald-400">•</span> Categorize unstructured logs into standardized tags</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                                        <span>Practical Example Workflow</span>
+                                        <span class="text-emerald-400 text-[10px]">Data Classification</span>
+                                    </h4>
+                                    <div class="text-xs space-y-2.5">
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Problem:</span> Sorting a messy sheet of customer reviews into category buckets.</p>
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Process:</span> Put raw feedback in column B, and apply the custom formula in column C.</p>
+                                        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 relative">
+                                            <code class="text-emerald-400 block break-words">=AI("Classify customer review as Positive, Neutral, or Negative", B2)</code>
+                                            <button onclick="copySnippet(this)" class="absolute top-2 right-2 text-slate-500 hover:text-white transition-all" title="Copy code">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                                            </button>
+                                        </div>
+                                        <p class="text-slate-400 italic">Drag down to run the instruction over thousands of cells instantly, auto-filling the classification table.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Card 6: Veo (with Gemini) -->
+                <div class="tool-card border border-slate-800 bg-slate-900/60 rounded-2xl overflow-hidden transition-all duration-300 shadow-md hover:border-slate-700/60" id="card-veo" data-categories="creative">
+                    <!-- Header -->
+                    <div onclick="toggleAccordion('veo')" class="p-5 flex items-center justify-between cursor-pointer select-none gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="h-12 w-12 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400 shrink-0">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-bold text-slate-100">Veo (with Gemini)</h3>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded bg-pink-500/10 text-pink-400 border border-pink-500/20">Video Generation</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">Google's generative video engine to bring images and design layouts to life.</p>
+                            </div>
+                        </div>
+                        <svg id="veo-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    <!-- Body (Collapsible Section) -->
+                    <div id="veo" class="accordion-content max-h-0 overflow-hidden bg-slate-950/40 border-t border-slate-800/40">
+                        <div class="p-6 space-y-4">
+                            <div class="grid md:grid-cols-2 gap-6 text-sm">
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">What It Is</h4>
+                                    <p class="text-slate-300 leading-relaxed">An advanced cinematic video generator built for transforming marketing collateral, static vectors, and scene directions into fluid 1080p promotional assets.</p>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">Key Capabilities</h4>
+                                    <ul class="space-y-1.5 text-slate-300">
+                                        <li class="flex items-start gap-2"><span class="text-pink-400">•</span> Creates dynamic video clips directly from single source image layers</li>
+                                        <li class="flex items-start gap-2"><span class="text-pink-400">•</span> Accepts visual style parameters, camera speed controls, and panning directions</li>
+                                        <li class="flex items-start gap-2"><span class="text-pink-400">•</span> Handles cinematic rendering setups like depth of field, studio lighting, and overlays</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                                        <span>Practical Example Workflow</span>
+                                        <span class="text-pink-400 text-[10px]">Animation Production</span>
+                                    </h4>
+                                    <div class="text-xs space-y-2.5">
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Problem:</span> Transforming a static corporate logo/mascot vector into social promotional videos.</p>
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Process:</span> Drag image asset to Gemini chat prompt container connected to Veo pipeline.</p>
+                                        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 relative">
+                                            <code class="text-pink-400 block break-words">"Animate this company mascot waving in front of a modern high-tech office desk. Apply slow cinematic zoom."</code>
+                                            <button onclick="copySnippet(this)" class="absolute top-2 right-2 text-slate-500 hover:text-white transition-all" title="Copy code">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                                            </button>
+                                        </div>
+                                        <p class="text-slate-400 italic">Generates a highly-polished loop matching your original mascot layout.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Card 7: Gemini in Google Slides -->
+                <div class="tool-card border border-slate-800 bg-slate-900/60 rounded-2xl overflow-hidden transition-all duration-300 shadow-md hover:border-slate-700/60" id="card-slides-gemini" data-categories="creative">
+                    <!-- Header -->
+                    <div onclick="toggleAccordion('slides-gemini')" class="p-5 flex items-center justify-between cursor-pointer select-none gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="h-12 w-12 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-400 shrink-0">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-bold text-slate-100">Gemini in Google Slides</h3>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded bg-orange-500/10 text-orange-400 border border-orange-500/20">Slide Layouts</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">Sidebar assistant inside Google Slides to automate structures, outlines, and graphics.</p>
+                            </div>
+                        </div>
+                        <svg id="slides-gemini-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    <!-- Body (Collapsible Section) -->
+                    <div id="slides-gemini" class="accordion-content max-h-0 overflow-hidden bg-slate-950/40 border-t border-slate-800/40">
+                        <div class="p-6 space-y-4">
+                            <div class="grid md:grid-cols-2 gap-6 text-sm">
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">What It Is</h4>
+                                    <p class="text-slate-300 leading-relaxed">A native extension panel directly situated inside your slide construction layout. Simplifies copywriting edits and visual placement workloads.</p>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">Key Capabilities</h4>
+                                    <ul class="space-y-1.5 text-slate-300">
+                                        <li class="flex items-start gap-2"><span class="text-orange-400">•</span> Condenses detailed documentation pages into punchy slide structures</li>
+                                        <li class="flex items-start gap-2"><span class="text-orange-400">•</span> Auto-generates matching illustration blocks following brand color presets</li>
+                                        <li class="flex items-start gap-2"><span class="text-orange-400">•</span> Restructures blocks into bullet formats for readability</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                                        <span>Practical Example Workflow</span>
+                                        <span class="text-orange-400 text-[10px]">Polishing Layouts</span>
+                                    </h4>
+                                    <div class="text-xs space-y-2.5">
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Problem:</span> Improving visual storytelling on dry text-only slides.</p>
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Process:</span> Open Gemini sidebar right next to your active slide panel.</p>
+                                        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 relative">
+                                            <code class="text-orange-400 block break-words">"Generate a modern illustration of cloud servers. Make it vibrant blue with a dark grey theme background."</code>
+                                            <button onclick="copySnippet(this)" class="absolute top-2 right-2 text-slate-500 hover:text-white transition-all" title="Copy code">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                                            </button>
+                                        </div>
+                                        <p class="text-slate-400 italic">One-click place the custom asset right beside your restructured bullet texts.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Card 8: Custom Gems -->
+                <div class="tool-card border border-slate-800 bg-slate-900/60 rounded-2xl overflow-hidden transition-all duration-300 shadow-md hover:border-slate-700/60" id="card-gems" data-categories="writing">
+                    <!-- Header -->
+                    <div onclick="toggleAccordion('gems')" class="p-5 flex items-center justify-between cursor-pointer select-none gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="h-12 w-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.907c.961 0 1.36 1.252.588 1.81l-3.974 2.89a1 1 0 00-.364 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.88a1 1 0 00-1.176 0l-3.976 2.88c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.364-1.118L2.98 8.72c-.788-.558-.39-1.81.588-1.81h4.907a1 1 0 00.95-.69l1.519-4.674z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-bold text-slate-100">Gems</h3>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">Custom AI Agents</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">Specialized agent structures aligned to designated roles, workflows, and rule guidelines.</p>
+                            </div>
+                        </div>
+                        <svg id="gems-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    <!-- Body (Collapsible Section) -->
+                    <div id="gems" class="accordion-content max-h-0 overflow-hidden bg-slate-950/40 border-t border-slate-800/40">
+                        <div class="p-6 space-y-4">
+                            <div class="grid md:grid-cols-2 gap-6 text-sm">
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">What It Is</h4>
+                                    <p class="text-slate-300 leading-relaxed">Dedicated system versions of Gemini configured to run with preset system guidelines, behavioral tones, background databases, and explicit target instructions.</p>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">Key Capabilities</h4>
+                                    <ul class="space-y-1.5 text-slate-300">
+                                        <li class="flex items-start gap-2"><span class="text-blue-400">•</span> Locks in custom personas (e.g., SEO Specialist, Security Auditor, Code Tutor)</li>
+                                        <li class="flex items-start gap-2"><span class="text-blue-400">•</span> Remembers system-level boundaries and layout specifications across separate runs</li>
+                                        <li class="flex items-start gap-2"><span class="text-blue-400">•</span> Shared within teams to harmonize collaborative standards</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                                        <span>Practical Example Workflow</span>
+                                        <span class="text-blue-400 text-[10px]">Structured Audit</span>
+                                    </h4>
+                                    <div class="text-xs space-y-2.5">
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Problem:</span> Keeping code reviews aligned to complex company style guides.</p>
+                                        <p class="text-slate-300"><span class="font-semibold text-slate-200">The Process:</span> Create a Gem named "Code Guard" populated with formatting books.</p>
+                                        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 relative">
+                                            <code class="text-blue-400 block break-words">"Act as our Quality Assurance lead. Review the pasted files against guidelines. Highlight violations with fix proposals."</code>
+                                            <button onclick="copySnippet(this)" class="absolute top-2 right-2 text-slate-500 hover:text-white transition-all" title="Copy code">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                                            </button>
+                                        </div>
+                                        <p class="text-slate-400 italic">No need to copy style requirements into every chat; the Gem remembers them automatically.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Tab 2: Interactive Prompt Builder -->
+        <section id="tab-builder" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="border-b border-slate-800 pb-4 mb-6">
+                    <h2 class="text-lg font-bold text-slate-200">Interactive Framework Generator</h2>
+                    <p class="text-xs text-slate-400 mt-1">We’ve parsed your prompt requirements. Fill in these custom parameters to output clean, expert-engineered prompts for Gemini Canvas or AI Studio.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Configurator Form -->
+                    <div class="space-y-4 text-sm">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Preset Use Case</label>
+                            <select id="builderPreset" onchange="loadPreset()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 transition-all">
+                                <option value="custom">Customize Your Own Prompt</option>
+                                <option value="pitch">Pitch Presentation Draft (Canvas)</option>
+                                <option value="sheets">Spreadsheet Sentiment Formula (=AI())</option>
+                                <option value="auditor">CFO Proposal Auditor (Stakeholder Persona)</option>
+                                <option value="video">Veo Animated Social Asset (Video Prompter)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Assign Persona</label>
+                            <input type="text" id="builderPersona" value="seasoned marketing director" placeholder="e.g. data analyst, creative designer" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Define Task Description</label>
+                            <input type="text" id="builderTask" value="draft an executive launcher summary highlighting the business ROI metrics" placeholder="What are you trying to accomplish?" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 transition-all">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Expected Format</label>
+                                <input type="text" id="builderFormat" value="bullet list of takeaways" placeholder="e.g. markdown table, HTML page" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Audience & Tone</label>
+                                <input type="text" id="builderTone" value="concise, professional, persuasive" placeholder="e.g. friendly, formal" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 transition-all">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Operational Constraints</label>
+                            <input type="text" id="builderConstraints" value="Limit response to under 150 words. Focus strictly on visual layouts without adding human models to backgrounds." placeholder="Include conditions (e.g. word limits, stylistic omissions)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 transition-all">
+                        </div>
+
+                        <button onclick="compilePrompt()" class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl transition-all shadow-lg shadow-indigo-500/20 text-xs uppercase tracking-wider">
+                            Assemble & Sync Prompt
+                        </button>
+                    </div>
+
+                    <!-- Live Render Panel -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between relative min-h-[350px]">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Perfect Prompt Output</span>
+                                <span class="text-[10px] bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full font-mono">Framework Sync</span>
+                            </div>
+                            <div class="space-y-4">
+                                <div id="promptOutput" class="text-slate-300 font-mono text-xs leading-relaxed whitespace-pre-wrap select-all selection:bg-indigo-600">
+                                    <!-- Dynamic content compiled by JS -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border-t border-slate-800 pt-4 mt-6 flex justify-between items-center">
+                            <p class="text-xs text-slate-500">Perfect structure: Persona ➔ Task ➔ Format ➔ Context ➔ Constraints</p>
+                            <button onclick="copyGeneratedPrompt()" class="bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 border border-indigo-500/20 text-xs font-semibold px-4 py-2 rounded-xl transition-all flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                                Copy Prompt
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Global Toast Alerts -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-indigo-600 text-white px-5 py-3 rounded-xl shadow-2xl transition-all duration-300 translate-y-24 opacity-0 flex items-center gap-3 border border-indigo-400/30 z-50">
+        <svg class="w-5 h-5 text-indigo-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        <span id="toastMessage" class="text-xs font-semibold tracking-wide">Copied text to clipboard!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-6 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+            <p>Created by Aneak Dongre</p>
+            <p>AI-assisted project developed as part of my Google AI learning journey.</p>
+	    <p>© 2026 Aneak Dongre</p>
+        </div>
+    </footer>
+
+    <!-- Interactive Script Mechanics -->
+    <script>
+        // Tab switching logic
+        function switchTab(tabId) {
+            const tabs = ['directory', 'builder'];
+            tabs.forEach(t => {
+                const tabEl = document.getElementById('tab-' + t);
+                const btnEl = document.getElementById('tab-btn-' + t);
+                if (t === tabId) {
+                    tabEl.classList.remove('hidden');
+                    btnEl.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                    btnEl.classList.remove('text-slate-300', 'hover:text-white');
+                } else {
+                    tabEl.classList.add('hidden');
+                    btnEl.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    btnEl.classList.add('text-slate-300', 'hover:text-white');
+                }
+            });
+        }
+
+        // Accordion toggle behavior
+        function toggleAccordion(elementId) {
+            const content = document.getElementById(elementId);
+            const icon = document.getElementById(elementId + '-icon');
+            const card = document.getElementById('card-' + elementId);
+
+            if (content.style.maxHeight && content.style.maxHeight !== "0px") {
+                content.style.maxHeight = "0px";
+                icon.classList.remove('rotate-180');
+                card.classList.remove('border-slate-600', 'bg-slate-800/50', 'shadow-lg');
+                card.classList.add('border-slate-800', 'bg-slate-900/60');
+            } else {
+                // Close all other accordions first for pristine visual focus
+                closeAllAccordions();
+                
+                content.style.maxHeight = content.scrollHeight + "px";
+                icon.classList.add('rotate-180');
+                card.classList.remove('border-slate-800', 'bg-slate-900/60');
+                card.classList.add('border-slate-600', 'bg-slate-800/50', 'shadow-lg');
+            }
+        }
+
+        function closeAllAccordions() {
+            const accordions = document.querySelectorAll('.accordion-content');
+            accordions.forEach(acc => {
+                acc.style.maxHeight = "0px";
+                const iconId = acc.id + '-icon';
+                const cardId = 'card-' + acc.id;
+                document.getElementById(iconId).classList.remove('rotate-180');
+                const card = document.getElementById(cardId);
+                card.classList.remove('border-slate-600', 'bg-slate-800/50', 'shadow-lg');
+                card.classList.add('border-slate-800', 'bg-slate-900/60');
+            });
+        }
+
+        function toggleAllAccordions(open) {
+            const accordions = document.querySelectorAll('.accordion-content');
+            accordions.forEach(acc => {
+                const iconId = acc.id + '-icon';
+                const cardId = 'card-' + acc.id;
+                const card = document.getElementById(cardId);
+                
+                if (open) {
+                    acc.style.maxHeight = acc.scrollHeight + "px";
+                    document.getElementById(iconId).classList.add('rotate-180');
+                    card.classList.remove('border-slate-800', 'bg-slate-900/60');
+                    card.classList.add('border-slate-600', 'bg-slate-800/50', 'shadow-lg');
+                } else {
+                    acc.style.maxHeight = "0px";
+                    document.getElementById(iconId).classList.remove('rotate-180');
+                    card.classList.remove('border-slate-600', 'bg-slate-800/50', 'shadow-lg');
+                    card.classList.add('border-slate-800', 'bg-slate-900/60');
+                }
+            });
+        }
+
+        // Accordion Category filtering
+        function filterCategory(category) {
+            // Update active state of buttons
+            const buttons = document.querySelectorAll('.category-btn');
+            buttons.forEach(btn => {
+                if (btn.dataset.category === category) {
+                    btn.classList.add('border-indigo-500/20', 'bg-indigo-500/10', 'text-indigo-400');
+                    btn.classList.remove('border-slate-700', 'bg-slate-800/50', 'text-slate-400', 'hover:text-slate-300');
+                } else {
+                    btn.classList.remove('border-indigo-500/20', 'bg-indigo-500/10', 'text-indigo-400');
+                    btn.classList.add('border-slate-700', 'bg-slate-800/50', 'text-slate-400', 'hover:text-slate-300');
+                }
+            });
+
+            // Perform filter
+            filterTools();
+        }
+
+        // Live text Search filtering logic
+        function filterTools() {
+            const query = document.getElementById('searchQuery').value.toLowerCase();
+            const activeCategoryBtn = document.querySelector('.category-btn.text-indigo-400');
+            const activeCategory = activeCategoryBtn ? activeCategoryBtn.dataset.category : 'all';
+
+            const cards = document.querySelectorAll('.tool-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const cardTitle = card.querySelector('h3').textContent.toLowerCase();
+                const cardDesc = card.querySelector('p').textContent.toLowerCase();
+                const cardCategories = card.dataset.categories;
+
+                const matchesSearch = cardTitle.includes(query) || cardDesc.includes(query);
+                const matchesCategory = activeCategory === 'all' || cardCategories.includes(activeCategory);
+
+                if (matchesSearch && matchesCategory) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                    // Close expanded items if hidden
+                    const content = card.querySelector('.accordion-content');
+                    if (content.style.maxHeight && content.style.maxHeight !== "0px") {
+                        content.style.maxHeight = "0px";
+                        card.querySelector('svg').classList.remove('rotate-180');
+                    }
+                }
+            });
+
+            document.getElementById('resultsCount').textContent = `Showing ${visibleCount} tool${visibleCount !== 1 ? 's' : ''}`;
+        }
+
+        // Text Copy implementation with secure fallback support
+        function copySnippet(button) {
+            const container = button.parentElement;
+            const textToCopy = container.querySelector('code').textContent;
+
+            const tempInput = document.createElement("textarea");
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            showToast("Example prompt copied directly to clipboard!");
+        }
+
+        // Toast notifications logic
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-24');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-24');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+
+        // Dynamic Prompt Generator presets
+        const presets = {
+            pitch: {
+                persona: "experienced business and visual presentation coach",
+                task: "restructure a detailed market report draft into an interactive, high-impact presentation structure",
+                format: "6 concise slide layout structures formatted cleanly in a markdown checklist layout",
+                tone: "enthusiastic, professional, persuasive",
+                constraints: "Limit each slide description to under 20 words. Focus strictly on key visual hooks and statistics."
+            },
+            sheets: {
+                persona: "advanced data scientist and marketing systems analyst",
+                task: "use sheets functions to analyze feedback, extracting critical product features that users either hate or love",
+                format: "Google sheets spreadsheet formulation with exact =AI() nested logical parameters",
+                tone: "analytical, highly technical",
+                constraints: "Exclude all subjective formatting parameters. Highlight nested brackets clearly for easy cell adjustments."
+            },
+            auditor: {
+                persona: "conservative Chief Financial Officer (CFO)",
+                task: "evaluate a product expansion plan, highlighting critical gaps in structural ROI predictions and operational resourcing",
+                format: "SWOT analysis grid detailing high-threat budget leak categories",
+                tone: "formal, critical, numbers-focused",
+                constraints: "Limit response to under 150 words. Do not suggest abstract design variations."
+            },
+            video: {
+                persona: "creative design lead and visual media strategist",
+                task: "generate detailed image and camera panning directions to bring a static mascot element to life in a product preview animation",
+                format: "video prompt script with explicit depth of field, zoom levels, and panning directions",
+                tone: "imaginative, visually detailed",
+                constraints: "Focus exclusively on natural backdrops and smooth zoom controls. Do not include human models in any shots."
+            }
+        };
+
+        function loadPreset() {
+            const selected = document.getElementById('builderPreset').value;
+            if (selected === 'custom') return;
+
+            const data = presets[selected];
+            document.getElementById('builderPersona').value = data.persona;
+            document.getElementById('builderTask').value = data.task;
+            document.getElementById('builderFormat').value = data.format;
+            document.getElementById('builderTone').value = data.tone;
+            document.getElementById('builderConstraints').value = data.constraints;
+
+            compilePrompt();
+        }
+
+        function compilePrompt() {
+            const p = document.getElementById('builderPersona').value;
+            const t = document.getElementById('builderTask').value;
+            const f = document.getElementById('builderFormat').value;
+            const tone = document.getElementById('builderTone').value;
+            const c = document.getElementById('builderConstraints').value;
+
+            const template = `You are a ${p}. 
+
+YOUR MAIN TASK:
+Please ${t}.
+
+FORMATTING PARAMETERS:
+Deliver your response formatted as a ${f}.
+
+STYLE & TONE:
+The tone must be ${tone}.
+
+OPERATIONAL CONSTRAINTS:
+${c}`;
+
+            document.getElementById('promptOutput').textContent = template;
+        }
+
+        function copyGeneratedPrompt() {
+            const promptText = document.getElementById('promptOutput').textContent;
+            const tempInput = document.createElement("textarea");
+            tempInput.value = promptText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            showToast("Custom prompt compiled and copied to clipboard!");
+        }
+
+        // Initialize App on load
+        window.onload = function() {
+            compilePrompt();
+        }
+    </script>
+</body>
+</html>
